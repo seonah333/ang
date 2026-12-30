@@ -416,6 +416,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lav);outline-of
 #bg .bgimg.cg{position:absolute;left:0;right:0;top:calc((100% - 150px)/2);translate:0 -50%;height:auto;width:100%;max-height:calc(100% - 160px);object-fit:contain;animation:cgIn 1.2s var(--ease) both;box-shadow:0 10px 30px #0006}
 @keyframes cgIn{from{scale:1.08;filter:brightness(1.6)}to{scale:1;filter:none}}
 .place.bday .place-bg::after{background:linear-gradient(90deg,#2a0f2ee6 0%,#2a0f2eb3 45%,#2a0f2e33 80%)}
+
+.cg-save{position:absolute;right:12px;bottom:168px;z-index:7;height:24px;padding:0 9px;border-radius:99px;font-size:10.5px;font-weight:700;color:#fff;background:#2a163f99;border:1px solid #ffffff88;backdrop-filter:blur(4px);letter-spacing:.02em}
+.cg-save:active{transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -462,6 +465,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lav);outline-of
       </div>
     </div>
     <div class="tap" id="tap" aria-hidden="true"></div>
+    <button class="cg-save" id="cgSave" hidden aria-label="스페셜 CG 저장">⬇ CG 저장</button>
     <div class="dim" id="dim"></div>
     <div class="choices" id="choices" role="group" aria-label="선택지"></div>
     <div class="vn narr" id="vn" aria-live="polite">
@@ -1023,9 +1027,9 @@ const ACTIONS={
   "@reveal":()=>{ const f=document.createElement("div"); f.className="story-flash"; $("#story").appendChild(f); setTimeout(()=>f.remove(),1400);
     setTimeout(()=>{ const ch=$("#chara"); ch.className="chara solo hide"; ch.innerHTML=`<img class="chr" src="img/${st.id}_chr.webp" alt="">`; void ch.offsetWidth; ch.classList.remove("hide"); },350); },
   "@wan":()=>{ const f=document.createElement("div"); f.className="story-flash"; $("#story").appendChild(f); setTimeout(()=>f.remove(),1400);
-    setTimeout(()=>{ const ch=$("#chara"); ch.className="chara solo hide"; ch.innerHTML=`<img class="chr" src="img/true_chr.webp" alt="">`; void ch.offsetWidth; ch.classList.remove("hide"); },350); },
+    setTimeout(()=>{ if(cgOn()) return; const ch=$("#chara"); ch.className="chara solo hide"; ch.innerHTML=`<img class="chr" src="img/true_chr.webp" alt="">`; void ch.offsetWidth; ch.classList.remove("hide"); },350); },
   "@cg":()=>{ const f=document.createElement("div"); f.className="story-flash"; $("#story").appendChild(f); setTimeout(()=>f.remove(),1400);
-    setTimeout(()=>{ $("#chara").className="chara hide"; $("#chara").innerHTML=""; $("#bg").innerHTML=`<img class="bgimg cg-blur" src="img/bday_cg.jpg" alt=""><img class="bgimg cg" src="img/bday_cg.jpg" alt="앙~ 생일 스페셜 CG">`; },300); },
+    $("#chara").className="chara hide"; $("#chara").innerHTML=""; $("#bg").innerHTML=`<img class="bgimg cg-blur" src="img/bday_cg.jpg" alt=""><img class="bgimg cg" src="img/bday_cg.jpg" alt="앙~ 생일 스페셜 CG">`; syncCg(); },
   "@solo":()=>{ const ch=$("#chara"); ch.className="chara solo hide"; ch.innerHTML=`<img class="chr" src="img/${st.id}_chr.webp" alt="">`; void ch.offsetWidth; ch.classList.remove("hide"); }
 };
 function drawHearts(){ $("#hearts").innerHTML=Array.from({length:MAX},(_,i)=>`<span class="${i<st.score?"on":""}">♥</span>`).join(""); }
@@ -1054,7 +1058,7 @@ function typeText(t){
   st.timer=setInterval(()=>{ el.textContent=t.slice(0,++i); if(i>=t.length) finishTyping(); },34);
 }
 function finishTyping(){ clearInterval(st.timer); st.typing=false; $("#text").textContent=st.full; afterType(); }
-function afterType(){ $("#more").style.visibility="visible"; if(st.auto && !st.waiting){ clearTimeout(st.autoT); st.autoT=setTimeout(nextLine, 1200+st.full.length*25); } }
+function afterType(){ syncCg(); $("#more").style.visibility="visible"; if(st.auto && !st.waiting){ clearTimeout(st.autoT); st.autoT=setTimeout(nextLine, 1200+st.full.length*25); } }
 function advance(){ if(st.waiting) return; nextLine(); }
 $("#tap").onclick=advance; $("#vn").onclick=advance;
 $("#backBtn").onclick=e=>{ e.stopPropagation(); clearInterval(st.timer); st.typing=false;
@@ -1064,11 +1068,15 @@ $("#backBtn").onclick=e=>{ e.stopPropagation(); clearInterval(st.timer); st.typi
   h.pop(); const p=h.pop();
   st.queue=p.q.slice(); st.onDone=p.d; st.score=p.s; drawHearts(); $("#chapter").textContent=p.ch;
   if(p.v) st.votes={...p.v};
-  if(p.bgh!==undefined) $("#bg").innerHTML=p.bgh;
+  if(p.bgh!==undefined) $("#bg").innerHTML=p.bgh; syncCg();
   if(p.ch2!==undefined){ $("#chara").innerHTML=p.ch2; $("#chara").className=p.cc; $("#aff").hidden=p.af; }
   nextLine(); };
 $("#skipBtn").onclick=e=>{ e.stopPropagation(); if(st.waiting) return; finishTyping(); clearTimeout(st.autoT);
-  while(st.queue.length){ const [sp,t]=st.queue.shift(); setSpeaker(sp); st.full=t; $("#text").textContent=t; } nextLine(); };
+  if(cgOn()) return;
+  while(st.queue.length && st.queue[0][0]!=="@cg"){ const [sp,t]=st.queue.shift(); if(sp[0]==="@"){ ACTIONS[sp]&&ACTIONS[sp](); continue; } setSpeaker(sp); st.full=t; $("#text").textContent=t; } nextLine(); };
+function cgOn(){ return !!document.querySelector("#bg .cg"); }
+function syncCg(){ const on=cgOn(); $("#skipBtn").hidden=on; $("#cgSave").hidden=!on; }
+$("#cgSave").onclick=e=>{ e.stopPropagation(); $("#smImg").src="img/bday_cg.jpg"; $("#smDl").href="img/bday_cg.jpg"; $("#smDl").setAttribute("download","ang-birthday-special-cg.jpg"); $("#saveModal").hidden=false; };
 document.addEventListener("keydown",e=>{ if($("#story").classList.contains("active") && (e.key===" "||e.key==="Enter") && document.activeElement.tagName!=="BUTTON"){ e.preventDefault(); advance(); }});
 
 function runBeat(n){
@@ -1247,6 +1255,7 @@ $("#wallRefresh").onclick=openWall;
 $("#wallWrite").onclick=()=>{ $("#wall").hidden=true; openNote(); };
 
 function startBday(){
+  $("#cgSave").hidden=true; $("#skipBtn").hidden=false;
   resetStory("bday"); st.votes={duke:0,prince:0,exec:0,idol:0};
   $("#bg").innerHTML=bgLayer("bday"); particles($("#fx"),"confetti",40);
   $("#chara").className="chara hide"; $("#chara").innerHTML=""; $("#faceImg").innerHTML=""; $("#faceImg").dataset.sp="";
@@ -1264,6 +1273,7 @@ function askVote(opts,n){
   box.firstChild&&box.firstChild.focus({preventScroll:true});
 }
 function showBdayEnding(){
+  $("#cgSave").hidden=true; $("#skipBtn").hidden=false;
   const v=st.votes, max=Math.max(...IDS.map(i=>v[i])), top=IDS.filter(i=>v[i]===max);
   const key=max<=1?"harem":top.length>1?"tie":top[0], e=BDAY_END[key], pid=(key==="harem"||key==="tie")?"cg":key;
   last={id:pid,label:"생일 스페셜",title:e.title,stars:5,rar:"B-DAY",tier:"bday",bday:1};
