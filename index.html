@@ -396,6 +396,26 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lav);outline-of
 .note footer span{font-size:10.5px;opacity:.85}
 .wall-empty{column-span:all;text-align:center;font-size:14px;line-height:1.7;color:#8a6f86;padding:60px 0}
 .wall-write{position:fixed;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));width:auto}
+
+.fx i.confetti{width:8px;height:13px;border-radius:2px;background:var(--cc,#ff8fc3);box-shadow:none}
+.place.bday{height:132px;background:linear-gradient(135deg,#ff8fc3,#ffd27a 25%,#7dffc4 50%,#9fd0ff 75%,#b79bff);background-size:300% 300%;animation:rainbow 4s linear infinite;margin-bottom:6px}
+.place.bday .place-bg::after{background:linear-gradient(90deg,#2a0f2edd 0%,#2a0f2e99 48%,#2a0f2e00 78%)}
+.bday-cast{position:absolute;right:4px;top:3px;bottom:3px;width:58%;overflow:hidden;border-radius:0 13px 13px 0;pointer-events:none}
+.bday-cast img{position:absolute;top:2px;height:290%;width:auto}
+.bday-cast img:nth-child(1){left:-12%}.bday-cast img:nth-child(2){left:12%}.bday-cast img:nth-child(3){left:34%}.bday-cast img:nth-child(4){left:56%}
+.bday-tag{position:absolute;left:16px;top:10px;z-index:3;font-size:10px;font-weight:900;letter-spacing:.12em;padding:3px 8px;border-radius:4px;color:#fff;background:#ff2d6a;box-shadow:0 2px 6px #0004}
+.place.bday .place-info{top:58%}
+.chara.group .chr{transition:filter .25s}
+.chara.group .chr.faded{filter:brightness(.62) saturate(.75)}
+.chara.group .chr.voted{filter:drop-shadow(0 0 16px #ffd27a) drop-shadow(0 0 6px #fff) brightness(1.1)}
+.rar.r-BxDAY{font-size:22px;background:linear-gradient(90deg,#ff4f96,#ff9d2e,#20b97a,#2f8cff,#8a5cff);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:0;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 2px 4px #0005)}
+.bigcard .rar.r-BxDAY{font-size:26px}
+#ending[data-sp="bday"] .bigcard{background:linear-gradient(135deg,#ff8fc3,#ffd27a,#7dffc4,#9fd0ff,#b79bff,#ff8fc3);background-size:300% 300%;animation:rainbow 3s linear infinite}
+
+#bg .bgimg.cg-blur{position:absolute;inset:0;object-fit:cover;filter:blur(18px) brightness(.75);transform:scale(1.15)}
+#bg .bgimg.cg{position:absolute;left:0;right:0;top:calc((100% - 150px)/2);translate:0 -50%;height:auto;width:100%;max-height:calc(100% - 160px);object-fit:contain;animation:cgIn 1.2s var(--ease) both;box-shadow:0 10px 30px #0006}
+@keyframes cgIn{from{scale:1.08;filter:brightness(1.6)}to{scale:1;filter:none}}
+.place.bday .place-bg::after{background:linear-gradient(90deg,#2a0f2ee6 0%,#2a0f2eb3 45%,#2a0f2e33 80%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -722,6 +742,92 @@ const SP_END={
         reveal:"히든엔딩 발견! 상위 1%의 썸붕 장인<br><b>끝까지 차인 당신에게만 주는 초대장이에요</b>"}
 };
 
+/* ===== 앙~ 생일 스페셜: 4앙 대난투 ===== */
+CHARS.bday={ name:"앙~ 생일 스페셜", tag:"생일 한정", place:"🎂 오늘은 앙~ 생일!", placeEn:"Birthday Special", attr:"생일", accent:"#ffd27a",
+  cbg:"url(img/bday_bg.jpg) 50% 40%/cover", filter:"none", tint:"transparent", focus:"50% 30%", face:"50% 30%", fx:"confetti",
+  teaser:"네 명의 앙이 당신을 두고 대난투 중" };
+CHARS.cg={ name:"앙~ 올스타즈", tag:"생일 한정", attr:"생일", accent:"#ffd27a", cbg:"#fff", filter:"none", tint:"transparent", focus:"50% 45%", face:"50% 30%" };
+CONFIG.photos.cg="img/bday_cg.jpg";
+const BV=(id,lines)=>({id,lines});
+ROUTES.bday=[
+ { ch:"Birthday Special", lines:[
+   ["", "오늘은 앙~의 진짜 생일."],
+   ["", "축하 메시지를 보내려던 순간,\n방문이 동시에 네 번 열렸다. 노크는 없었다."],
+   ["@group",""],
+   ["duke","…비켜라, 하찮은 것들.\n그녀의 첫 축하는 북부가 접수한다."],
+   ["prince","레이디~ 놀랐어요? 놀랐죠?\n놀란 얼굴도 귀엽네요♡ (윙크 3번)"],
+   ["exec","다들 시끄럽고. 이 건물 방금 샀어.\n지금부터 여기서 숨 쉬는 건 유료야."],
+   ["idol","잠깐잠깐! 라이브 켜놨어요~ 여러분 인사해~\n제 1호 팬이에요♡ (카메라를 얼굴에 들이민다)"],
+   ["four","(동시에) 누구 축하를 제일 먼저 받을 거야?\n3초 준다. 하나, 둘—"],
+   ["me","…생일인 건 너희 넷 다 같은 사람 아니었나?"],
+   ["four","그건 그거고!!"],
+   ["exec","그리고 셋 안 셌는데 왜 대답 안 해?"]], q:null },
+ { ch:"ROUND 1", lines:[
+   ["", "ROUND 1 — 생일 선물 대결"],
+   ["duke","북부산 얼음 조각상이다. 모델은 나다.\n…3분 뒤면 녹는다. 그러니 나만 봐라."],
+   ["prince","황실 장미 1,227송이예요. 전부 제 이름 붙였어요.\n'앙태자 1호', '앙태자 2호'… 외워 와요. 시험 볼 거예요♡"],
+   ["exec","선물은 이 건물 등기부등본. …농담이야. 반만.\n나머지 반은 내 마음이랑 같이 줄게. (본인만 웃음)"],
+   ["idol","제 친필 사인 앨범이요! 사인 옆에 하트도 그렸어요.\n…아 그거 원래 다 그려줘요^^"]],
+   vote:[["3분 뒤 녹는 얼음 조각상",BV("duke",[["duke","…역시 보는 눈이 있군. 녹으면 울어도 된다. 허락하지."],["", "(얼음이 발등에 떨어졌다)"]])],
+         ["이름 외워야 하는 장미 1,227송이",BV("prince",[["prince","꺄~ 선택받았다! 1호부터 1227호까지 지금 외워 볼래요?\n틀리면 처음부터예요♡"],["exec","…쟤 진짜 시험 봐."]])],
+         ["건물 등기부등본 (반)",BV("exec",[["exec","현명하네. 나머지 반은… 내년에. 이자 붙여서."],["idol","그거 그냥 대출 아니에요?"]])],
+         ["원래 다 그려주는 하트 사인",BV("idol",[["idol","꺄악! 진짜 팬이네! 사인 하나 더 해줄게요. 이마에♡"],["duke","…그건 테러다."]])]] },
+ { ch:"ROUND 2", lines:[
+   ["", "ROUND 2 — 생일 축가 대결"],
+   ["duke","(정면 응시, 숨도 안 쉬고)\n생. 일. 축. 하. 합. 니. 다. …끝. 박수는 생략해도 된다. 아니, 쳐라."],
+   ["prince","(하프를 꺼낸다) 생~일 축하해요~ 사랑하는~ 레이디~의~\n…눈 감아요. 제 목소리에만 집중해요♡"],
+   ["exec","노래는 안 해. 대신 가수를 불렀어.\n지금 헬기 타고 오는 중. …너 때문에 산 헬기야."],
+   ["idol","(갑자기 조명이 꺼진다) 이 노래는… 너만을 위한 자작곡.\n제목은 「너의 생일은 나의 생일」. (8분짜리)"]],
+   vote:[["감정 1도 없는 대공의 축가",BV("duke",[["duke","…감정은 있었다. 얼굴이 얼었을 뿐.\n방금 그거 고백이었다. 못 알아들었다면 네 탓이다."]])],
+         ["눈 감으라는 태자의 하프",BV("prince",[["prince","2절도 있어요. 7절까지 있어요.\n7절은 당신 이름으로 끝나요. 미리 울 준비 해요♡"]])],
+         ["헬기 타고 오는 가수",BV("exec",[["exec","…헬기가 홍대 상공에서 길을 잃었대.\n괜찮아. 헬기 하나 더 사면 돼."]])],
+         ["8분짜리 자작곡",BV("idol",[["idol","(바닥에 누운 채) …앵콜 요청… 받습니다…\n…유료로…"]])]] },
+ { ch:"ROUND 3", lines:[
+   ["", "ROUND 3 — 케이크 첫 조각은 누구에게?"],
+   ["", "테이블 위에 생일 케이크가 놓였다.\n네 명이 동시에 포크를 들었다."],
+   ["exec","케이크 가게 통째로 샀어. 그러니까 첫 조각은 내 거.\n반박 시 너도 삼."],
+   ["idol","저 다이어트 중인데 오늘만 먹을게요!\n대신 먹여 줘야 먹어요♡ 아~"],
+   ["duke","…북부에선 케이크도 얼려 먹는다.\n내 마음처럼."],
+   ["prince","첫 조각은 생일인 사람이…\n아, 우리 다 생일이구나. 그럼 레이디가 저 먹여 줘요♡"]],
+   vote:[["반박 시 사버리는 이사",BV("exec",[["exec","당연하지. …근데 포크가 플라스틱이네?\n금 포크 가져와. 아니, 포크 회사를 사."]])],
+         ["아~ 하고 기다리는 이돌",BV("idol",[["idol","(한 입) 음~ 너 맛이 나…\n…아 케이크 맛이네. 팬들아 미안, 내일부터 다이어트할게."]])],
+         ["마음까지 얼린 대공",BV("duke",[["duke","(케이크를 들고 냉동실로 사라졌다)"],["", "…그는 10분째 돌아오지 않았다."],["duke","(돌아옴) 얼었다. 이로 깨 먹어라.\n이게 북부식 사랑이다."]])],
+         ["먹여 달라는 태자",BV("prince",[["prince","반 잘라서 나눠 먹어요. 이게 바로 '앙~케이크'.\n…방금 지었어요. 저작권은 저한테 있어요♡"]])]] },
+ { ch:"FINAL ROUND", lines:[
+   ["", "FINAL ROUND — 마지막 고백 대결"],
+   ["four","(동시에 한쪽 무릎을 꿇는다)"],
+   ["", "(대공은 무릎이 바닥에 얼어붙어 못 일어난다)"],
+   ["duke","…나와 함께 북부로 가자. 거절은 받지 않는다.\n1월 2일, 홍대입구에서 출발한다."],
+   ["prince","제 손 잡아요. 놓으면 울 거예요. 진짜로 울 거예요.\n1월 2일, 동교동 177-16 B1이에요♡"],
+   ["exec","1월 2일 저녁 7시. 입장료는 내가 낼게.\n…만 원이지만. 영수증은 네 이름으로 끊을게."],
+   ["idol","1월 2일, 너만을 위한 단독 콘서트! 관객은 너 하나!\n…장소는, 아 다 같은 데네."],
+   ["me","…넷 다 같은 파티에 초대하고 있잖아."],
+   ["four","(동시에) 그래서 누구랑 갈 건데."]],
+   vote:[["얼어붙은 대공의 손을 잡는다",BV("duke",[["duke","…따뜻하군. 손 말고 내 마음이."],["", "(손은 여전히 얼어 있다)"]])],
+         ["울 거라는 태자의 손을 잡는다",BV("prince",[["prince","1,228번째 장미예요. 이름은 '레이디♡앙태자'.\n…방금 혼인신고 했어요♡"]])],
+         ["이사의 블랙카드를 받는다",BV("exec",[["exec","한도 없는 카드야. 입장료 만 원만 긁어.\n…나머지 긁으면 너 내 거야."]])],
+         ["관객 1명 콘서트 티켓을 받는다",BV("idol",[["idol","오늘부터 우리 팬클럽 회장!\n회비는 월 만 원! 첫 달만 무료♡"]])]] },
+ { ch:"Birthday Special", lines:[
+   ["", "그때—"],
+   ["@wan",""],
+   ["true","…야, 그만 싸워. 다 나잖아."],
+   ["true","오늘 내 생일인데,\n내가 나한테 질투하게 만들지 마. 이게 무슨 기분인지 알아?"],
+   ["true","…솔직히 이사 좀 재수 없더라."],
+   ["four","(동시에) 너야!!"],
+   ["true","아무튼 와줘서 고마워.\n1월 2일에 진짜로 보자. 케이크는 내가 살게. 가게 말고, 케이크."],
+   ["true","…자, 다 같이 사진이나 찍자. 하나, 둘—"],
+   ["@cg",""],
+   ["", "🎉 생일 기념 스페셜 CG를 획득했습니다!"]], q:null }
+];
+const BDAY_END={
+  duke:{title:"북부 대공비 생일 특채",desc:"\"…생일 축하한다. 오늘만 웃어주지.\"\n(웃는 데 3분 걸렸고, 결국 못 웃었다)"},
+  prince:{title:"1,228번째 장미",desc:"\"생일 축하해요♡ 다음 생에도 제 옆자리는 당신이에요.\n…이미 예약해 뒀어요.\""},
+  exec:{title:"생일 한정 무이자 할부",desc:"\"생일 축하해. 선물은 12개월 무이자로 줄게.\n…연체하면 너 내 거야.\""},
+  idol:{title:"생일 팬미팅 1열",desc:"\"오늘 제일 큰 응원은 너였어♡\n…근데 응원봉 대여료는 따로야.\""},
+  tie:{title:"양다리 생일 파티",desc:"두 남자가 동시에 촛불을 불었다.\n…초는 하나였고, 둘 다 너를 노려봤다."},
+  harem:{title:"넷 다 내 거",desc:"넷 모두에게 공평하게 한 표씩.\n어차피 다 한 사람이었다. 축하해, 1인 4역 연애야."}
+};
+
 
 /* ===== 배경 일러스트 (SVG) ===== */
 let uid=0;
@@ -814,7 +920,7 @@ function portrait(id){
   return el;
 }
 const ATTR_COLOR={duke:"#3a6ab0",prince:"#b07a1a",exec:"#8a4a1a",idol:"#c0407f"};
-const STAR_RULE={high:{n:5,k:"gold"},mid:{n:3,k:"gold"},low:{n:1,k:"gold"},true:{n:5,k:"rainbow"},hidden:{n:5,k:"skull"}};
+const STAR_RULE={bday:{n:5,k:"rainbow"},high:{n:5,k:"gold"},mid:{n:3,k:"gold"},low:{n:1,k:"gold"},true:{n:5,k:"rainbow"},hidden:{n:5,k:"skull"}};
 function starHTML(tier){ const r=STAR_RULE[tier]; if(!r) return "";
   if(r.k==="skull") return `<span class="st-skull">${"☠️".repeat(5)}</span>`;
   return `<span class="st-on ${r.k==="rainbow"?"st-rb":""}">${"★".repeat(r.n)}</span><span class="st-off">${"★".repeat(5-r.n)}</span>`; }
@@ -828,7 +934,7 @@ function particles(el, type, n){
   el.innerHTML=""; if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for(let i=0;i<n;i++){ const p=document.createElement("i"); p.className=type;
     if(type==="flash"){ p.style.left=R(0,95)+"%"; p.style.top=R(5,70)+"%"; p.style.animationDuration=R(1.5,3.5)+"s"; p.style.animationDelay=(-R(0,3))+"s"; }
-    else { p.style.left=R(-5,100)+"%"; p.style.animationDuration=R(6,12)+"s"; p.style.animationDelay=(-R(0,12))+"s"; p.style.setProperty("--dx",R(-60,60)+"px"); p.style.opacity=R(.5,1); }
+    else { if(type==="confetti") p.style.setProperty("--cc",["#ff8fc3","#ffd27a","#7dd3ff","#b79bff","#7dffc4"][i%5]); p.style.left=R(-5,100)+"%"; p.style.animationDuration=R(6,12)+"s"; p.style.animationDelay=(-R(0,12))+"s"; p.style.setProperty("--dx",R(-60,60)+"px"); p.style.opacity=R(.5,1); }
     el.appendChild(p); }
 }
 
@@ -868,6 +974,9 @@ function placeCard(id,unlocked){
 }
 function drawPlaces(){
   const g=$("#grid"); g.innerHTML=""; const t=tally();
+  { const bb=document.createElement("button"); bb.className="place bday"; bb.setAttribute("aria-label","앙~ 생일 스페셜 플레이하기");
+    bb.innerHTML=`<div class="place-bg"><img class="bgimg" src="img/bday_cg.jpg" alt="" style="object-position:50% 42%"></div><span class="bday-tag">TODAY ONLY</span><div class="place-info"><span class="place-en">Birthday Special</span><span class="place-name">🎂 오늘은 앙~ 생일!</span><span class="place-teaser">네 명의 앙이 당신을 두고 대난투 중</span></div><span class="place-go">입장</span>`;
+    bb.onclick=()=>startRoute("bday"); g.appendChild(bb); }
   IDS.forEach(id=>g.appendChild(placeCard(id)));
   const seenAll=k=>IDS.every(i=>(RES.seen&&RES.seen[i]||[]).includes(k));
   if(t.high===4||seenAll("high")) RES.trueU=1; if(t.low===4||seenAll("low")) RES.hiddenU=1; saveRes();
@@ -892,6 +1001,7 @@ const MAX=6;
 let st={auto:false};
 function resetStory(id){ clearTimeout(st.autoT); clearInterval(st.timer); st={id,hist:[],score:0,queue:[],typing:false,full:"",timer:null,waiting:false,onDone:null,auto:st.auto||false,autoT:null}; }
 function startRoute(id){
+  if(id==="bday") return startBday();
   if(SPECIAL[id]) return startSpecial(id);
   resetStory(id); const c=CHARS[id];
   $("#bg").innerHTML=bgLayer(id); particles($("#fx"),c.fx,c.fx==="snow"?40:c.fx==="flash"?14:18);
@@ -912,6 +1022,10 @@ const ACTIONS={
   "@group":()=>{ const ch=$("#chara"); ch.className="chara group hide"; ch.innerHTML=IDS.map(i=>`<img class="chr" src="img/${i}_chr.webp" alt="">`).join(""); void ch.offsetWidth; ch.classList.remove("hide"); },
   "@reveal":()=>{ const f=document.createElement("div"); f.className="story-flash"; $("#story").appendChild(f); setTimeout(()=>f.remove(),1400);
     setTimeout(()=>{ const ch=$("#chara"); ch.className="chara solo hide"; ch.innerHTML=`<img class="chr" src="img/${st.id}_chr.webp" alt="">`; void ch.offsetWidth; ch.classList.remove("hide"); },350); },
+  "@wan":()=>{ const f=document.createElement("div"); f.className="story-flash"; $("#story").appendChild(f); setTimeout(()=>f.remove(),1400);
+    setTimeout(()=>{ const ch=$("#chara"); ch.className="chara solo hide"; ch.innerHTML=`<img class="chr" src="img/true_chr.webp" alt="">`; void ch.offsetWidth; ch.classList.remove("hide"); },350); },
+  "@cg":()=>{ const f=document.createElement("div"); f.className="story-flash"; $("#story").appendChild(f); setTimeout(()=>f.remove(),1400);
+    setTimeout(()=>{ $("#chara").className="chara hide"; $("#chara").innerHTML=""; $("#bg").innerHTML=`<img class="bgimg cg-blur" src="img/bday_cg.jpg" alt=""><img class="bgimg cg" src="img/bday_cg.jpg" alt="앙~ 생일 스페셜 CG">`; },300); },
   "@solo":()=>{ const ch=$("#chara"); ch.className="chara solo hide"; ch.innerHTML=`<img class="chr" src="img/${st.id}_chr.webp" alt="">`; void ch.offsetWidth; ch.classList.remove("hide"); }
 };
 function drawHearts(){ $("#hearts").innerHTML=Array.from({length:MAX},(_,i)=>`<span class="${i<st.score?"on":""}">♥</span>`).join(""); }
@@ -922,10 +1036,11 @@ function nextLine(){
   if(st.typing){ finishTyping(); return; }
   if(!st.queue.length){ const d=st.onDone; st.onDone=null; d&&d(); return; }
   if(st.queue[0][0][0]==="@"){ const [a]=st.queue.shift(); ACTIONS[a]&&ACTIONS[a](); return nextLine(); }
-  (st.hist=st.hist||[]).push({q:st.queue.slice(),d:st.onDone,s:st.score,ch:$("#chapter").textContent,cc:$("#chara").className,ch2:$("#chara").innerHTML,af:$("#aff").hidden});
+  (st.hist=st.hist||[]).push({q:st.queue.slice(),d:st.onDone,s:st.score,ch:$("#chapter").textContent,v:st.votes?{...st.votes}:null,cc:$("#chara").className,bgh:$("#bg").innerHTML,ch2:$("#chara").innerHTML,af:$("#aff").hidden});
   const [sp,t]=st.queue.shift(); setSpeaker(sp); typeText(t);
 }
 function setSpeaker(sp){
+  const gch=$("#chara"); if(gch.classList.contains("group")) gch.querySelectorAll(".chr").forEach((im,i)=>im.classList.toggle("faded",IDS.includes(sp)&&IDS[i]!==sp));
   const vn=$("#vn"), face=$("#face");
   vn.classList.toggle("narr", sp===""); face.classList.toggle("me", sp==="me");
   if(sp==="me"){ $("#faceImg").innerHTML="♡"; $("#faceImg").dataset.sp="me"; $("#faceName").textContent="나"; }
@@ -948,6 +1063,8 @@ $("#backBtn").onclick=e=>{ e.stopPropagation(); clearInterval(st.timer); st.typi
   if(h.length<2){ show(st.id?"select":"title"); return; }
   h.pop(); const p=h.pop();
   st.queue=p.q.slice(); st.onDone=p.d; st.score=p.s; drawHearts(); $("#chapter").textContent=p.ch;
+  if(p.v) st.votes={...p.v};
+  if(p.bgh!==undefined) $("#bg").innerHTML=p.bgh;
   if(p.ch2!==undefined){ $("#chara").innerHTML=p.ch2; $("#chara").className=p.cc; $("#aff").hidden=p.af; }
   nextLine(); };
 $("#skipBtn").onclick=e=>{ e.stopPropagation(); if(st.waiting) return; finishTyping(); clearTimeout(st.autoT);
@@ -956,8 +1073,8 @@ document.addEventListener("keydown",e=>{ if($("#story").classList.contains("acti
 
 function runBeat(n){
   const beats=ROUTES[st.id]; if(n>=beats.length) return showEnding();
-  $("#chapter").textContent=SPECIAL[st.id]?CHARS[st.id].placeEn:"Chapter "+(n+1);
-  playLines(beats[n].lines, ()=>beats[n].q?askChoice(beats[n].q,n):runBeat(n+1));
+  $("#chapter").textContent=beats[n].ch||(SPECIAL[st.id]?CHARS[st.id].placeEn:"Chapter "+(n+1));
+  playLines(beats[n].lines, ()=>beats[n].vote?askVote(beats[n].vote,n):beats[n].q?askChoice(beats[n].q,n):runBeat(n+1));
 }
 function askChoice(q,n){
   st.waiting=true; clearTimeout(st.autoT); $("#more").style.visibility="hidden"; $("#dim").classList.add("on");
@@ -977,6 +1094,7 @@ function react(pts){
 /* ===== 엔딩 ===== */
 let last=null;
 function showEnding(){
+  if(st.id==="bday") return showBdayEnding();
   if(SPECIAL[st.id]) return showSpecialEnding();
   const tier=st.score>=5?"high":st.score>=3?"mid":"low", [label,title,desc]=ENDINGS[st.id][tier];
   const stars=tier==="high"?5:tier==="mid"?4:3;
@@ -1127,11 +1245,42 @@ $("#nmWall").onclick=()=>{ closeNote(); openWall(); };
 $("#wallClose").onclick=()=>{ $("#wall").hidden=true; };
 $("#wallRefresh").onclick=openWall;
 $("#wallWrite").onclick=()=>{ $("#wall").hidden=true; openNote(); };
+
+function startBday(){
+  resetStory("bday"); st.votes={duke:0,prince:0,exec:0,idol:0};
+  $("#bg").innerHTML=bgLayer("bday"); particles($("#fx"),"confetti",40);
+  $("#chara").className="chara hide"; $("#chara").innerHTML=""; $("#faceImg").innerHTML=""; $("#faceImg").dataset.sp="";
+  $("#aff").hidden=true; $("#chapter").textContent="Birthday Special"; show("story"); runBeat(0);
+}
+function askVote(opts,n){
+  st.waiting=true; $("#more").style.visibility="hidden"; $("#dim").classList.add("on");
+  const box=$("#choices"); box.innerHTML="";
+  opts.forEach(([label,v],i)=>{ const b=document.createElement("button"); b.className="choice"; b.textContent=label; b.style.animationDelay=(i*80)+"ms";
+    b.onclick=e=>{ e.stopPropagation(); box.innerHTML=""; $("#dim").classList.remove("on"); st.waiting=false; st.votes[v.id]++;
+      const im=$("#chara").querySelectorAll(".chr")[IDS.indexOf(v.id)]; if(im){ im.classList.add("voted"); setTimeout(()=>im.classList.remove("voted"),1400); }
+      const f=document.createElement("div"); f.className="pop"; f.textContent=`♥ ${CHARS[v.id].name} +1`; $("#story").appendChild(f); setTimeout(()=>f.remove(),1300);
+      playLines([["me",label]].concat(v.lines),()=>runBeat(n+1)); };
+    box.appendChild(b); });
+  box.firstChild&&box.firstChild.focus({preventScroll:true});
+}
+function showBdayEnding(){
+  const v=st.votes, max=Math.max(...IDS.map(i=>v[i])), top=IDS.filter(i=>v[i]===max);
+  const key=max<=1?"harem":top.length>1?"tie":top[0], e=BDAY_END[key], pid=(key==="harem"||key==="tie")?"cg":key;
+  last={id:pid,label:"생일 스페셜",title:e.title,stars:5,rar:"B-DAY",tier:"bday",bday:1};
+  $("#ending").dataset.sp="bday"; $("#toInvite").hidden=false; $("#noInvite").hidden=true;
+  $("#endBg").innerHTML=bgLayer("bday"); particles($("#fxEnd"),"confetti",36);
+  $("#bigcard").innerHTML=""; $("#bigcard").appendChild(cardEl(pid,"bday",`「${e.title}」`,"B-DAY")); addSaveBtn();
+  $("#endLabel").textContent="생일 스페셜"; $("#endLabel").dataset.tier="true"; $("#endTitle").textContent=`「${e.title}」`;
+  $("#endAff").textContent=IDS.map(i=>`${CHARS[i].name.replace("앙","")} ${v[i]}`).join(" · ");
+  $("#endDesc").textContent=e.desc; $("#endReveal").innerHTML="Happy Birthday, 앙~ 🎂<br><b>1월 2일, 진짜 파티에서 만나요</b>";
+  show("ending"); $("#ending").scrollTop=0; const fl=$("#flash"); fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
+}
 if(CONFIG.inviteUrl) $("#toInvite").href=CONFIG.inviteUrl;
 $("#toInvite").onclick=e=>{ if(!CONFIG.inviteUrl){ e.preventDefault(); toast("초대장은 곧 열려요. 조금만 기다려 주세요"); } };
 $("#homeBtn").onclick=()=>show("title");
 /* 미리보기: 주소 끝에 #true-ending 또는 #hidden-ending */
-function previewFromHash(){ const h=location.hash.replace("#",""); if(h!=="true-ending"&&h!=="hidden-ending") return;
+function previewFromHash(){ const h=location.hash.replace("#",""); if(h==="birthday"){ try{ history.replaceState(null,"",location.pathname+location.search); }catch(_){} return startRoute("bday"); }
+  if(h!=="true-ending"&&h!=="hidden-ending") return;
   try{ history.replaceState(null,"",location.pathname+location.search); }catch(_){}
   startRoute(h==="true-ending"?"true":"hidden"); }
 window.addEventListener("hashchange",previewFromHash); previewFromHash();
@@ -1139,7 +1288,7 @@ $("#endAgain").onclick=()=>{ show("select"); $("#select").scrollTop=0; };
 $("#shareBtn").onclick=async()=>{
   if(!CONFIG.shareUrl){ toast("공유 링크는 곧 준비돼요"); return; }
   const c=last?CHARS[last.id]:null;
-  const brag=last&&last.id==="hidden"?`\n나 썸붕 그랜드슬램 달성함… 히든엔딩 봄 ㅋㅋ`:last&&last.id==="true"?`\n나 진엔딩 봤다. [UR] 앙~ 승완 「진심」 획득!`:(c?`\n나는 ${c.name}의 「${last.title}」 카드를 얻었어!`:"");
+  const brag=last&&last.bday?`\n앙~ 생일 스페셜에서 「${last.title}」 카드 받음 🎂`:last&&last.id==="hidden"?`\n나 썸붕 그랜드슬램 달성함… 히든엔딩 봄 ㅋㅋ`:last&&last.id==="true"?`\n나 진엔딩 봤다. [UR] 앙~ 승완 「진심」 획득!`:(c?`\n나는 ${c.name}의 「${last.title}」 카드를 얻었어!`:"");
   const msg=`[앙~의 계절] 1월 2일, 너에게 고백할게${brag}\n너도 공략해봐 → ${CONFIG.shareUrl}`;
   try{ await navigator.clipboard.writeText(msg); toast("링크를 복사했어요. 단톡방에 붙여넣어 주세요"); }
   catch(_){ toast("복사가 막혀 있어요. 주소를 직접 복사해 주세요"); } };
